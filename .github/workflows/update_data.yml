@@ -1,0 +1,54 @@
+name: Update BLS Economic Data
+
+on:
+  schedule:
+    - cron: '35 15 * * 5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check if first three Fridays
+        id: date_check
+        run: |
+          if [ "$(date -u +%d)" -le 21 ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run_update=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_update=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.date_check.outputs.run_update == 'true'
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        if: steps.date_check.outputs.run_update == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install dependencies
+        if: steps.date_check.outputs.run_update == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Collect and update BLS data
+        if: steps.date_check.outputs.run_update == 'true'
+        run: python bls_api.py
+
+      - name: Commit and push updated data
+        if: steps.date_check.outputs.run_update == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bls_data.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "Update BLS economic data"
+            git push
+          else
+            echo "No new data available"
+          fi
