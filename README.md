@@ -42,4 +42,54 @@ The dashboard reads the stored CSV file rather than requesting data from the API
 
 | File | Description |
 |---|---|
-| bls_api.py | Collects, cleans, and updates BLS economic
+| bls_api.py | Collects, cleans, and updates BLS economic data |
+| analysis.py | Performs economic calculations and creates visualizations |
+| dashboard.py | Creates the interactive Streamlit dashboard |
+| bls_data.csv | Stores historical economic observations |
+| requirements.txt | Lists required Python libraries |
+| .github/workflows/update_data.yml | Defines the automated data collection workflow |
+
+## Technologies Used
+
+- Python
+- Pandas
+- NumPy
+- Requests
+- Plotly
+- Streamlit
+- GitHub Actions
+- BLS Public API
+
+## Running the Dashboard Locally
+
+Install the required Python libraries:
+
+`pip install -r requirements.txt`
+
+Launch the Streamlit dashboard:
+
+`python -m streamlit run dashboard.py`
+
+To manually update the stored economic data:
+
+`python bls_api.py`
+
+## Limitations
+
+- Economic indicators have different release schedules.
+- Missing observations can affect calculated growth rates.
+- Previously reported economic statistics may be revised.
+- The automated collection schedule checks for new releases rather than guaranteeing collection on their exact release dates.
+- Future automatic updates to the deployed dashboard still require end-to-end verification.
+
+## Live Dashboard
+
+(https://us-labor-market-dashboard-0.streamlit.app/)
+
+## Data Source
+
+U.S. Bureau of Labor Statistics
+
+https://www.bls.gov/
+
+https://www.bls.gov/developers/
